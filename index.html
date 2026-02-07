@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Page 2</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #ffe6f0, #ffccdd);
+    color: #000;
+    text-align: center;
+    overflow-x: hidden;
+    padding: 20px;
+  }
+  .question-box {
+    margin: 20px auto;
+    padding: 20px;
+    background: #fff0f5;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    font-size: 18px;
+  }
+  button {
+    margin: 10px;
+    padding: 10px 20px;
+    border-radius: 15px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .yes-btn { background-color: #ff6699; color: #fff; }
+  .no-btn { background-color: #ff3366; color: #fff; position: relative; }
+  .no-btn:hover { transform: translateX(-50px) rotate(-10deg); }
+  .hearts {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .heart {
+    position: absolute;
+    font-size: 24px;
+    animation: float 2s linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translateY(0) scale(1); opacity: 1;}
+    100% { transform: translateY(-200px) scale(1.5); opacity: 0;}
+  }
+  #love-counter {
+    margin-top: 30px;
+    font-size: 22px;
+    display: none;
+  }
+  #music-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 18px;
+    border-radius: 15px;
+    background-color: #ff6699;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>اضغطي يا حلوة 😊💗</h1>
+
+<div class="question-box" id="question-box">
+  <!-- السؤال سيظهر هنا -->
+</div>
+
+<button class="yes-btn" id="yes-btn">نعم 💚</button>
+<button class="no-btn" id="no-btn">لا ❤</button>
+
+<div id="love-counter">💗 0%</div>
+<button id="music-btn">تشغيل الموسيقى 🎵</button>
+<audio id="love-music" src="song.mp3"></audio>
+
+<script>
+const questions = [
+"تحبيني كثر من بطاطا مقلية 😂🙂؟|لحق زمان وين وليت نغير من بطاطا وباغي نحرقها",
+"أنا مليح فعيونك حتى كي نكون مبرهش 🐼؟|🌚🌚 واللي بيسمع كلمة...؟ اسيري مشتيش تبرهيشك",
+"كتعجبك حموضتي زايدة؟؟ 🙂|هانية احبي ڨع متعجبكش انكمل فيها 😊😍",
+"تغاري عليّ حتى من القطة بصح بصح  ولا لا؟ 🌚🐱|والللله تتغاري وتقلبي دنياااا يا وحد لحمقة غي تخبي برك",
+"كتجيك عادي ونتي سمينة! 🙂 غا ضاحك | والله تا ضاحك حيت كنبغيك متزعفيش 😊💐",
+"لوكان نقولك نخرجو نتباوسو دروك تقبلي دغيا؟ 😂💗|بسيف عليك وتخرجي ندوق شنايف قبل رمضان 🐥",
+"ويليام حسن من ديمون سلفاتور؟ 🌙|ومصطفى حسن منهم كاملين موهاهاهاها 😂💗",
+"تتحمليني طول عمرك ولا غادي ندوخك؟ 🙂🐥|غادي ندوخك ودوخيني ونسمح في بنتي خاطيني 😍💋",
+"كلمة 'سمحيلي' كتجيك فشكل كي نقولها ؟|مكتعجبكش، حتى ومش مواقفها مينذاك عندك حق",
+"واش انا لي كنستاهل قلبك؟ 😍💗|لمكنتش انا كنت انطيح ونوض بش نستاهل 🔪😍",
+"تحبي غيرتي عليك ولا تقولي راني نبالغ؟😡|لمغرتش عليك علامن نغير؟ غير راكي تخسري ومنيش بغي نزعفك فوحد صوالح uk",
+"كان نبعد عليك شوية، توحشيني ولا لا(لعسكر)؟🤡|تحتمت علينااااا يا قلبي لغبينة 💔😊",
+"تتخيلي روحك معايا في المستقبل بصح؟ 💐|لا؟ يماك الكلبة ان شاء ربك غي نتي تاعي وحدي",
+"تحبيني درك كثر من قبل ولا لا؟ 🫂💘|I will be better for youuuu nchlh 😊💗",
+"لوكان يولي بيك زمان ليامات المراهقة ترجعي؟ 🔞|اوا مزيان كون كانت اه نيكك، نتفكر غي لباسك يحكموني جنوني",
+"قلبي راو عندك تحافظي عليه ولا نديه؟ 😂💗|🌚💗💗💗 بلا مك تشديه وتحافظي وتبلعي",
+"تحبي نكون انا لي نحضنك ديما؟ 🌚|خاااصك علابالي خاصك انشبعك مين نتلاقاك",
+"كون نغبر عليك يومين ترتاحي ؟ 🙂🔪|🙂💗 الله بصح؟ تانا احبي ساعة دوز بلا بيك نشزف فيها الموت",
+"c drama حسن من الروايات كاملين؟|ومبعد خبريني علاش 🐼 ونتناقشو مزيان",
+"كون تجيك رحلة ذروك الصين تروحي؟ ❤|عاجباتك كمارتك فديك البقعة ني تحركي فالvاليزززز وجدي الvاليز",
+"لوكان يخيروك بين الفلوس ولا صحة تخيري فلوس؟🧸|اسيري بلفلوس تجي صحة. 🙂😂",
+"حاسة بلي الوقت راو غير يجري وحنا مع بعض؟🐼|والله مبقالناش على عامين, ومبقاش للباك بزاف 🌚",
+"واحد يفهمك خير من  واحد يعتذرلك؟ 😊|اتخيري نعم عارف، و غاا نحاول نفهمك كثر قتلك سؤال حيت عارف غلطي لي داير ❤️‍🩹",
+"التفاصيل الصغيرة تقدر تفرحك نهار كامل؟ 🎀|لو فعلا بتحبيني اسمعي مني التريريريييي 😂😍",
+"القرب المعنوي اهم من القرب المكاني؟ 🐥|ياااه يا لمكاني وغيثة لوزاني قدامي نديها لجناني ونعطيها قلبي ثاني (البوندغاني 🌚)",
+"مرتاحة مع ناس لي دايرين بيك كثر ممرتاحة عندي؟🌚|لا تعليييق ااا لكلبة مصباح كنكتب فل الاسئلة 😡🔪",
+"تفضلي اللي يهتم بتفاصيلك ولا لا؟ 🤔|وايه وكي نقولك تقوليلي واش سوقك 💔😊",
+"السكوت حكمةفبعض المواقف؟ونتي كطبقيه مرامرا؟ 🧸|تموتي ومتسكتيش 😂😂💗",
+"تحبي اللي يعطيك مساحة كثر ماللي يقرر يقرب كثر؟ 🤔|اللصقة اللصقة امعلم لي بغاها يراسلني واتساب 😂💗",
+"تحبي واحد يسمعك بلاما يحكم عليك؟ 👉🏻|انا نحكم 🐼 ويووو موح صافي احبي",
+"ترتاحي مين شي حد  يكون حذاك بلاما يضغط عليك؟💟|🌚🌚🌚🌚🌚",
+"وفي الاخير كيعجبك مين نبقى نطنز عليك ولا تدزعي 🐥|مالكي نني ڨع مندحكوش معاااك ولا شاه؟ 🙂💋"
+];
+
+let index = 0;
+const box = document.getElementById('question-box');
+const yesBtn = document.getElementById('yes-btn');
+const noBtn = document.getElementById('no-btn');
+const loveCounter = document.getElementById('love-counter');
+const music = document.getElementById('love-music');
+const musicBtn = document.getElementById('music-btn');
+
+function showQuestion() {
+  if(index >= questions.length) {
+    box.innerHTML = "💗 جميع الأسئلة انتهت!";
+    loveCounter.style.display = "block";
+    startLoveCounter();
+    return;
+  }
+  const [q,a] = questions[index].split('|');
+  box.innerHTML = q;
+  noBtn.dataset.answer = a;
+}
+showQuestion();
+
+yesBtn.onclick = () => { index++; showQuestion(); createHearts(); }
+noBtn.onclick = () => {
+  box.innerHTML = noBtn.dataset.answer;
+  createHearts();
+  setTimeout(()=> { index++; showQuestion(); }, 2500);
+}
+
+musicBtn.onclick = () => {
+  music.play();
+}
+
+// القلوب العشوائية
+function createHearts(){
+  for(let i=0;i<5;i++){
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerText = ['💗','❤','😂','😊'][Math.floor(Math.random()*4)];
+    heart.style.left = Math.random()*100+'%';
+    heart.style.fontSize = (20+Math.random()*20)+'px';
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),2000);
+  }
+}
+
+// عداد الحب
+function startLoveCounter(){
+  let val = 0;
+  const interval = setInterval(()=>{
+    if(val>=100) clearInterval(interval);
+    loveCounter.innerText = `💗 ${val}%`;
+    val++;
+  },50);
+}
+</script>
+
+</body>
+</html>
